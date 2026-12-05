@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="tr" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram - Hızlı & Akıcı Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        logo: ['"Grand Hotel"', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-black text-gray-900 dark:text-gray-100 antialiased">
+
+    <!-- ================= 1. GİRİŞ / KAYIT EKRANI ================= -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-sm space-y-4">
+            <div class="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 p-8 rounded-xl">
+                <h1 class="font-logo text-5xl text-center mb-2 select-none">Instagram</h1>
+                <p id="mode-badge" class="text-[11px] text-center text-amber-600 dark:text-amber-400 mb-5 font-medium"></p>
+                
+                <form id="login-form" class="space-y-3">
+                    <input type="email" id="login-email" required placeholder="E-posta adresi" class="w-full text-sm px-3 py-2.5 rounded-lg bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 focus:outline-none focus:border-sky-500">
+                    <input type="password" id="login-password" required placeholder="Şifre" class="w-full text-sm px-3 py-2.5 rounded-lg bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 focus:outline-none focus:border-sky-500">
+                    <button type="submit" id="login-btn" class="w-full bg-sky-500 hover:bg-sky-600 disabled:opacity-50 text-white font-semibold py-2.5 rounded-lg text-sm">Giriş Yap</button>
+                </form>
+
+                <form id="register-form" class="space-y-3 hidden">
+                    <input type="text" id="reg-fullname" required placeholder="Ad Soyad" class="w-full text-sm px-3 py-2.5 rounded-lg bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 focus:outline-none focus:border-sky-500">
+                    <input type="text" id="reg-username" required placeholder="Kullanıcı adı (örn: ahmet_yilmaz)" class="w-full text-sm px-3 py-2.5 rounded-lg bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 focus:outline-none focus:border-sky-500">
+                    <input type="email" id="reg-email" required placeholder="E-posta adresi" class="w-full text-sm px-3 py-2.5 rounded-lg bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 focus:outline-none focus:border-sky-500">
+                    <input type="password" id="reg-password" required minlength="6" placeholder="Şifre (en az 6 karakter)" class="w-full text-sm px-3 py-2.5 rounded-lg bg-gray-50 dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 focus:outline-none focus:border-sky-500">
+                    <button type="submit" id="reg-btn" class="w-full bg-sky-500 hover:bg-sky-600 disabled:opacity-50 text-white font-semibold py-2.5 rounded-lg text-sm">Kaydol</button>
+                </form>
+
+                <div id="auth-error" class="hidden mt-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 text-xs"></div>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 p-4 rounded-xl text-center text-sm">
+                <span id="auth-switch-text">Hesabın yok mu?</span>
+                <button id="auth-switch-btn" type="button" class="text-sky-500 font-semibold ml-1 hover:underline">Kaydol</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 2. ANA UYGULAMA EKRANI ================= -->
+    <div id="app-screen" class="hidden min-h-screen">
+        
+        <!-- Mobil Üst Bar -->
+        <header class="md:hidden fixed top-0 left-0 right-0 h-14 bg-white dark:bg-black border-b border-gray-200 dark:border-zinc-800 px-4 flex items-center justify-between z-40">
+            <span class="font-logo text-3xl select-none cursor-pointer" onclick="switchView('feed', 'all')">Instagram</span>
+            <div class="flex items-center space-x-4">
+                <button onclick="openFriendsModal()" class="text-xl" title="Arkadaş Ekle"><i class="fa-solid fa-user-plus"></i></button>
+                <button onclick="switchView('messages')" class="text-xl" title="Mesajlar"><i class="fa-regular fa-paper-plane"></i></button>
+                <button onclick="toggleTheme()" class="text-xl"><i id="mobile-theme-icon" class="fa-regular fa-moon"></i></button>
+                <button onclick="logoutUser()" class="text-red-500 text-xs font-semibold">Çıkış</button>
+            </div>
+        </header>
+
+        <div class="flex">
+            <!-- Sol Kenar Çubuğu / Mobil Alt Menü -->
+            <aside class="fixed bottom-0 md:top-0 left-0 w-full md:w-20 xl:w-64 h-14 md:h-screen bg-white dark:bg-black border-t md:border-t-0 md:border-r border-gray-200 dark:border-zinc-800 z-40 flex md:flex-col justify-between px-2 md:px-3 md:py-6">
+                <div class="hidden md:flex items-center justify-center xl:justify-start px-3 mb-6">
+                    <span onclick="switchView('feed', 'all')" class="hidden xl:block font-logo text-3xl select-none cursor-pointer">Instagram</span>
+                    <i onclick="switchView('feed', 'all')" class="fa-brands fa-instagram xl:hidden text-2xl cursor-pointer"></i>
+                </div>
+
+                <nav class="flex md:flex-col justify-around md:justify-start w-full md:space-y-1.5">
+                    <button onclick="switchView('feed', 'all')" class="flex items-center justify-center xl:justify-start p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-900">
+                        <i class="fa-solid fa-house text-xl xl:mr-4"></i>
+                        <span class="hidden xl:inline font-bold">Ana Sayfa</span>
+                    </button>
+
+                    <button onclick="switchView('feed', 'following')" class="flex items-center justify-center xl:justify-start p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-900">
+                        <i class="fa-solid fa-user-group text-xl xl:mr-4"></i>
+                        <span class="hidden xl:inline">Takip Ettiklerim</span>
+                    </button>
+
+                    <button onclick="switchView('messages')" class="flex items-center justify-center xl:justify-start p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-900">
+                        <i class="fa-regular fa-paper-plane text-xl xl:mr-4"></i>
+                        <span class="hidden xl:inline">Mesajlar</span>
+                    </button>
+
+                    <button onclick="openFriendsModal()" class="flex lg:hidden items-center justify-center xl:justify-start p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-900">
+                        <i class="fa-solid fa-user-plus text-xl xl:mr-4"></i>
+                        <span class="hidden xl:inline">Arkadaş Bul</span>
+                    </button>
+
+                    <button onclick="openCreateModal()" class="flex items-center justify-center xl:justify-start p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-900">
+                        <i class="fa-regular fa-square-plus text-xl xl:mr-4"></i>
+                        <span class="hidden xl:inline">Oluştur</span>
+                    </button>
+
+                    <button onclick="switchView('feed', 'mine')" class="flex items-center justify-center xl:justify-start p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-900">
+                        <img id="nav-user-avatar" src="" alt="" class="w-6 h-6 rounded-full object-cover xl:mr-4 border border-gray-300">
+                        <span class="hidden xl:inline">Gönderilerim</span>
+                    </button>
+                </nav>
+
+                <div class="hidden md:flex flex-col space-y-2">
+                    <button onclick="toggleTheme()" class="flex items-center justify-center xl:justify-start p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-900">
+                        <i id="desktop-theme-icon" class="fa-regular fa-moon text-xl xl:mr-4"></i>
+                        <span id="desktop-theme-text" class="hidden xl:inline">Karanlık Mod</span>
+                    </button>
+                    <button onclick="logoutUser()" class="flex items-center justify-center xl:justify-start p-3 rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-zinc-900">
+                        <i class="fa-solid fa-right-from-bracket text-xl xl:mr-4"></i>
+                        <span class="hidden xl:inline font-medium">Çıkış Yap</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ORTA ALAN -->
+            <main class="flex-1 md:ml-20 xl:ml-64 pt-16 md:pt-8 pb-20 md:pb-12 flex justify-center">
+                
+                <!-- AKIŞ + SAĞ PANEL -->
+                <div id="feed-view" class="w-full max-w-[920px] flex justify-center lg:justify-between px-2 sm:px-4">
+                    <div class="w-full max-w-[480px]">
+                        <div id="feed-header-badge" class="hidden mb-4 px-4 py-2 bg-sky-50 dark:bg-zinc-900 rounded-lg flex justify-between items-center text-sm">
+                            <span id="feed-filter-label" class="font-semibold"></span>
+                            <button onclick="switchView('feed', 'all')" class="text-sky-500 hover:underline">Tümünü Göster</button>
+                        </div>
+
+                        <div id="feed-container" class="space-y-6">
+                            <div class="text-center py-12 text-gray-500 text-sm">Gönderiler yükleniyor...</div>
+                        </div>
+                    </div>
+
+                    <!-- Sağ Kenar Çubuğu -->
+                    <aside class="hidden lg:block w-[320px] pl-6 pt-2">
+                        <div class="bg-white dark:bg-zinc-950 p-4 rounded-xl border border-gray-200 dark:border-zinc-800 mb-5">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <img id="sidebar-user-avatar" src="" alt="" class="w-12 h-12 rounded-full object-cover">
+                                <div>
+                                    <p id="sidebar-username" class="font-semibold text-sm"></p>
+                                    <p id="sidebar-fullname" class="text-gray-500 text-xs"></p>
+                                </div>
+                            </div>
+                            <div class="flex justify-around pt-2 border-t border-gray-100 dark:border-zinc-800 text-center text-xs">
+                                <div>
+                                    <p id="stat-posts" class="font-bold text-sm">0</p>
+                                    <p class="text-gray-500">Gönderi</p>
+                                </div>
+                                <div>
+                                    <p id="stat-followers" class="font-bold text-sm">0</p>
+                                    <p class="text-gray-500">Takipçi</p>
+                                </div>
+                                <div>
+                                    <p id="stat-following" class="font-bold text-sm">0</p>
+                                    <p class="text-gray-500">Takip</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-zinc-950 p-4 rounded-xl border border-gray-200 dark:border-zinc-800">
+                            <h3 class="text-xs font-semibold text-gray-500 uppercase mb-3">Arkadaş Ekle / Kullanıcılar</h3>
+                            <input type="text" id="user-search-input" oninput="scheduleUsersRender()" placeholder="Kullanıcı ara..." class="w-full text-xs px-3 py-2 mb-3 rounded-lg bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 focus:outline-none">
+                            <div id="users-list" class="space-y-3 text-sm max-h-80 overflow-y-auto no-scrollbar"></div>
+                        </div>
+                    </aside>
+                </div>
+
+                <!-- MESAJLAR (DM) -->
+                <div id="messages-view" class="hidden w-full max-w-[900px] px-2 sm:px-4">
+                    <div class="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-2xl overflow-hidden flex flex-col md:flex-row h-[78vh]">
+                        <div class="w-full md:w-80 border-b md:border-b-0 md:border-r border-gray-200 dark:border-zinc-800 flex flex-col">
+                            <div class="p-4 border-b border-gray-200 dark:border-zinc-800 flex items-center justify-between">
+                                <h2 class="font-bold text-base">Mesajlar (DM)</h2>
+                                <button onclick="switchView('feed', 'all')" class="text-xs text-sky-500 hover:underline">Akışa Dön</button>
+                            </div>
+                            <div id="dm-users-list" class="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-zinc-900 max-h-40 md:max-h-none"></div>
+                        </div>
+
+                        <div class="flex-1 flex flex-col bg-gray-50/50 dark:bg-black">
+                            <div id="chat-header" class="hidden px-4 py-3 bg-white dark:bg-zinc-950 border-b border-gray-200 dark:border-zinc-800 flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <img id="chat-partner-avatar" src="" alt="" class="w-9 h-9 rounded-full object-cover">
+                                    <div>
+                                        <p id="chat-partner-username" class="font-semibold text-sm"></p>
+                                        <p id="chat-partner-fullname" class="text-xs text-gray-500"></p>
+                                    </div>
+                                </div>
+                                <button id="chat-follow-btn" class="text-xs font-semibold px-3 py-1.5 rounded-lg"></button>
+                            </div>
+
+                            <div id="chat-messages-box" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col">
+                                <div class="m-auto text-center text-gray-400">
+                                    <i class="fa-regular fa-paper-plane text-4xl mb-2"></i>
+                                    <p class="text-sm font-medium">Mesajlaşmak için soldan bir arkadaş seç</p>
+                                </div>
+                            </div>
+
+                            <form id="chat-form" onsubmit="sendDirectMessage(event)" class="hidden p-3 bg-white dark:bg-zinc-950 border-t border-gray-200 dark:border-zinc-800 flex items-center space-x-2">
+                                <input type="text" id="chat-input" placeholder="Mesaj yaz..." autocomplete="off" class="flex-1 bg-gray-100 dark:bg-zinc-900 rounded-full px-4 py-2 text-sm focus:outline-none">
+                                <button type="submit" class="bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-full text-sm font-semibold">Gönder</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ================= 3. MOBİL ARKADAŞ MODALI ================= -->
+    <div id="friends-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-zinc-800">
+                <h3 class="font-semibold text-base">Arkadaş Bul & Ekle</h3>
+                <button onclick="closeFriendsModal()" class="text-gray-500 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4">
+                <div id="modal-users-list" class="space-y-3 max-h-96 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 4. FOTOĞRAF & VİDEO PAYLAŞMA MODALI ================= -->
+    <div id="create-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl overflow-hidden border border-gray-200 dark:border-zinc-800">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-zinc-800">
+                <button onclick="closeCreateModal()" class="text-gray-500 text-sm">İptal</button>
+                <h3 class="font-semibold text-base">Yeni Fotoğraf / Video</h3>
+                <button id="publish-btn" onclick="publishPost()" class="text-sky-500 font-semibold text-sm">Paylaş</button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <label class="w-full h-56 bg-gray-100 dark:bg-zinc-800 rounded-xl flex flex-col items-center justify-center border-2 border-dashed border-gray-300 dark:border-zinc-700 cursor-pointer overflow-hidden relative hover:border-sky-500">
+                    <input type="file" id="media-file-input" accept="image/*,video/*" class="hidden" onchange="handleFileSelect(event)">
+                    
+                    <div id="upload-placeholder" class="text-center p-4">
+                        <i class="fa-solid fa-photo-film text-4xl text-gray-400 mb-2"></i>
+                        <p class="text-sm font-medium">Fotoğraf veya Video Seç</p>
+                        <p class="text-xs text-gray-400 mt-1">JPG, PNG, MP4, WEBM</p>
+                    </div>
+
+                    <img id="preview-img" alt="" class="hidden w-full h-full object-cover">
+                    <video id="preview-video" class="hidden w-full h-full object-cover" controls preload="metadata"></video>
+                </label>
+
+                <div id="upload-progress-box" class="hidden space-y-1">
+                    <div class="flex justify-between text-xs font-medium">
+                        <span>Yükleniyor...</span>
+                        <span id="upload-percent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-zinc-700 h-2 rounded-full overflow-hidden">
+                        <div id="upload-bar" class="bg-sky-500 h-full w-0"></div>
+                    </div>
+                </div>
+
+                <input type="text" id="post-location" placeholder="Konum ekle (İsteğe bağlı)" class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none">
+                <textarea id="post-caption" rows="3" placeholder="Açıklama yaz..." class="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm focus:outline-none resize-none"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-16 md:bottom-6 right-6 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm px-4 py-2.5 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-opacity duration-200 z-50 pointer-events-none"></div>
+
+    <!-- ================= PERFORMANS ODAKLI UYGULAMA MANTIĞI ================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, setDoc, getDoc, updateDoc, arrayUnion, arrayRemove, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
+        // =========================================================================
+        // BURAYA KENDİ FIREBASE BİLGİLERİNİ YAPIŞTIR (Boş bırakılırsa Yerel Mod çalışır)
+        // =========================================================================
+        const firebaseConfig = {
+            apiKey: "BURAYA_API_KEY_YAZ",
+            authDomain: "PROJE_ID.firebaseapp.com",
+            projectId: "PROJE_ID",
+            storageBucket: "PROJE_ID.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef"
+        };
+        // =========================================================================
+
+        const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("BURAYA_API_KEY"));
+        let app, auth, db, storage;
+
+        if (isFirebaseConfigured) {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            storage = getStorage(app);
+            document.getElementById('mode-badge').textContent = "☁️ Bulut Modu Aktif";
+            document.getElementById('mode-badge').className = "text-[11px] text-center text-emerald-600 dark:text-emerald-400 mb-5 font-medium";
+        } else {
+            document.getElementById('mode-badge').textContent = "⚡ Hızlı Yerel Mod (Bellek + Tarayıcı)";
+        }
+
+        let currentUserProfile = null;
+        let allUsers = [];
+        let allPosts = [];
+        let currentFilter = 'all';
+        let selectedFile = null;
+        let previewObjectUrl = null;
+        let activeChatUser = null;
+        let unsubscribeChat = null;
+        let unsubscribeUsers = null;
+        let unsubscribePosts = null;
+
+        // Render Kuyruğu (Kasmayı Önlemek İçin)
+        let feedRafId = null;
+        let usersRafId = null;
+
+        function scheduleFeedRender() {
+            if (feedRafId) return;
+            feedRafId = requestAnimationFrame(() => {
+                feedRafId = null;
+                renderFeedNow();
+            });
+        }
+
+        function scheduleUsersRender() {
+            if (usersRafId) return;
+            usersRafId = requestAnimationFrame(() => {
+                usersRafId = null;
+                renderUsersNow();
+            });
+        }
+
+        function translateFirebaseError(err) {
+            const code = err?.code || "";
+            if (code === "auth/email-already-in-use") return "Bu e-posta adresi zaten kayıtlı.";
+            if (code === "auth/invalid-email") return "Geçersiz e-posta adresi.";
+            if (code === "auth/weak-password") return "Şifre en az 6 karakter olmalı.";
+            if (code === "auth/operation-not-allowed") return "Firebase Konsolunda E-posta/Şifre girişini aktif edin.";
+            if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return "E-posta veya şifre hatalı.";
+            return err?.message || "Bir hata oluştu.";
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById('auth-error');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        // Giriş / Kayıt Geçişi
+        let isRegisterMode = false;
+        document.getElementById('auth-switch-btn').addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('login-form').classList.toggle('hidden', isRegisterMode);
+            document.getElementById('register-form').classList.toggle('hidden', !isRegisterMode);
+            document.getElementById('auth-switch-text').textContent = isRegisterMode ? 'Zaten hesabın var mı?' : 'Hesabın yok mu?';
+            document.getElementById('auth-switch-btn').textContent = isRegisterMode ? 'Giriş Yap' : 'Kaydol';
+            document.getElementById('auth-error').classList.add('hidden');
+        });
+
+        // Kayıt
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('reg-btn');
+            document.getElementById('auth-error').classList.add('hidden');
+
+            const fullName = document.getElementById('reg-fullname').value.trim();
+            const username = document.getElementById('reg-username').value.trim().toLowerCase().replace(/[^a-z0-9._]/g, '_');
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+
+            btn.disabled = true;
+            btn.textContent = "Oluşturuluyor...";
+            const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=0ea5e9&color=fff&bold=true`;
+
+            if (!isFirebaseConfigured) {
+                const localUsers = JSON.parse(localStorage.getItem('ig_users') || '[]');
+                if (localUsers.some(u => u.email === email)) {
+                    showAuthError("Bu e-posta zaten kayıtlı!");
+                    btn.disabled = false;
+                    btn.textContent = "Kaydol";
+                    return;
+                }
+                const newUser = { uid: 'local_' + Date.now(), fullName, username, email, password, avatar: avatarUrl, following: [], followers: [] };
+                localUsers.push(newUser);
+                localStorage.setItem('ig_users', JSON.stringify(localUsers));
+                localStorage.setItem('ig_current_user', JSON.stringify(newUser));
+                btn.disabled = false;
+                btn.textContent = "Kaydol";
+                enterApp(newUser);
+                return;
+            }
+
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                const profileData = { uid: cred.user.uid, fullName, username, email, avatar: avatarUrl, following: [], followers: [], createdAt: serverTimestamp() };
+                await setDoc(doc(db, "users", cred.user.uid), profileData);
+                currentUserProfile = profileData;
+            } catch (err) {
+                showAuthError(translateFirebaseError(err));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Kaydol";
+            }
+        });
+
+        // Giriş
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            document.getElementById('auth-error').classList.add('hidden');
+
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            btn.disabled = true;
+            btn.textContent = "Giriş Yapılıyor...";
+
+            if (!isFirebaseConfigured) {
+                const localUsers = JSON.parse(localStorage.getItem('ig_users') || '[]');
+                const found = localUsers.find(u => u.email === email && u.password === password);
+                btn.disabled = false;
+                btn.textContent = "Giriş Yap";
+                if (found) {
+                    localStorage.setItem('ig_current_user', JSON.stringify(found));
+                    enterApp(found);
+                } else {
+                    showAuthError("E-posta veya şifre hatalı!");
+                }
+                return;
+            }
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (err) {
+                showAuthError(translateFirebaseError(err));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Giriş Yap";
+            }
+        });
+
+        function enterApp(profile) {
+            currentUserProfile = { following: [], followers: [], ...profile };
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+
+            document.getElementById('nav-user-avatar').src = currentUserProfile.avatar;
+            document.getElementById('sidebar-user-avatar').src = currentUserProfile.avatar;
+            document.getElementById('sidebar-username').textContent = currentUserProfile.username;
+            document.getElementById('sidebar-fullname').textContent = currentUserProfile.fullName;
+
+            if (isFirebaseConfigured) {
+                if (unsubscribeUsers) unsubscribeUsers();
+                if (unsubscribePosts) unsubscribePosts();
+
+                unsubscribeUsers = onSnapshot(collection(db, "users"), (snap) => {
+                    allUsers = snap.docs.map(d => ({ following: [], followers: [], ...d.data() }));
+                    const me = allUsers.find(u => u.uid === currentUserProfile.uid);
+                    if (me) currentUserProfile = me;
+                    updateProfileStats();
+                    scheduleUsersRender();
+                    if (activeChatUser) updateChatHeaderFollowBtn();
+                });
+
+                const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
+                unsubscribePosts = onSnapshot(q, (snap) => {
+                    allPosts = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    updateProfileStats();
+                    scheduleFeedRender();
+                });
+            } else {
+                allUsers = JSON.parse(localStorage.getItem('ig_users') || '[]');
+                updateProfileStats();
+                scheduleUsersRender();
+                scheduleFeedRender();
+            }
+        }
+
+        if (isFirebaseConfigured) {
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    const userDoc = await getDoc(doc(db, "users", user.uid));
+                    const profile = userDoc.exists() ? userDoc.data() : {
+                        uid: user.uid,
+                        username: user.email.split('@')[0],
+                        fullName: user.email.split('@')[0],
+                        avatar: `https://ui-avatars.com/api/?name=${user.email[0]}&background=0ea5e9&color=fff`,
+                        following: [],
+                        followers: []
+                    };
+                    enterApp(profile);
+                } else {
+                    document.getElementById('auth-screen').classList.remove('hidden');
+                    document.getElementById('app-screen').classList.add('hidden');
+                }
+            });
+        } else {
+            const savedUser = JSON.parse(localStorage.getItem('ig_current_user') || 'null');
+            if (savedUser) enterApp(savedUser);
+        }
+
+        window.logoutUser = () => {
+            if (unsubscribeChat) unsubscribeChat();
+            if (unsubscribeUsers) unsubscribeUsers();
+            if (unsubscribePosts) unsubscribePosts();
+
+            if (isFirebaseConfigured) {
+                signOut(auth);
+            } else {
+                localStorage.removeItem('ig_current_user');
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('app-screen').classList.add('hidden');
+            }
+        };
+
+        function updateProfileStats() {
+            const myPostsCount = allPosts.filter(p => p.uid === currentUserProfile.uid).length;
+            document.getElementById('stat-posts').textContent = myPostsCount;
+            document.getElementById('stat-followers').textContent = (currentUserProfile.followers || []).length;
+            document.getElementById('stat-following').textContent = (currentUserProfile.following || []).length;
+        }
+
+        // Arkadaş / Kullanıcı Listesi
+        function renderUsersNow() {
+            const searchTerm = (document.getElementById('user-search-input')?.value || '').toLowerCase().trim();
+            const otherUsers = allUsers.filter(u => u.uid !== currentUserProfile.uid && (
+                u.username.toLowerCase().includes(searchTerm) || u.fullName.toLowerCase().includes(searchTerm)
+            ));
+
+            const buildUserRow = (u) => {
+                const isFollowing = (currentUserProfile.following || []).includes(u.uid);
+                return `
+                <div class="flex items-center justify-between py-1">
+                    <div class="flex items-center space-x-2.5 min-w-0">
+                        <img src="${u.avatar}" alt="" loading="lazy" class="w-9 h-9 rounded-full object-cover shrink-0">
+                        <div class="truncate">
+                            <p class="font-semibold text-xs truncate">${u.username}</p>
+                            <p class="text-gray-400 text-[11px] truncate">${u.fullName}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-1.5 shrink-0">
+                        <button onclick="startChatWith('${u.uid}')" title="Mesaj At" class="p-1.5 text-gray-500 hover:text-sky-500">
+                            <i class="fa-regular fa-paper-plane text-xs"></i>
+                        </button>
+                        <button onclick="toggleFollowUser('${u.uid}')" class="text-xs font-semibold px-2.5 py-1 rounded-lg ${isFollowing ? 'bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-300' : 'bg-sky-500 text-white hover:bg-sky-600'}">
+                            ${isFollowing ? 'Takip Ediliyor' : 'Takip Et'}
+                        </button>
+                    </div>
+                </div>`;
+            };
+
+            document.getElementById('users-list').innerHTML = otherUsers.length
+                ? otherUsers.map(buildUserRow).join('')
+                : `<p class="text-xs text-gray-400 text-center py-4">Başka kullanıcı bulunamadı.</p>`;
+
+            document.getElementById('modal-users-list').innerHTML = allUsers
+                .filter(u => u.uid !== currentUserProfile.uid)
+                .map(buildUserRow).join('') || `<p class="text-xs text-gray-400 text-center py-4">Henüz başka kullanıcı yok.</p>`;
+
+            const dmList = document.getElementById('dm-users-list');
+            const dmUsers = allUsers.filter(u => u.uid !== currentUserProfile.uid);
+            dmList.innerHTML = dmUsers.length ? dmUsers.map(u => {
+                const isSelected = activeChatUser && activeChatUser.uid === u.uid;
+                return `
+                <div onclick="openChatWith('${u.uid}')" class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-900 ${isSelected ? 'bg-sky-50/70 dark:bg-zinc-900' : ''}">
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <img src="${u.avatar}" alt="" loading="lazy" class="w-10 h-10 rounded-full object-cover shrink-0">
+                        <div class="truncate">
+                            <p class="font-semibold text-sm truncate">${u.username}</p>
+                            <p class="text-xs text-gray-500 truncate">${u.fullName}</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+                </div>`;
+            }).join('') : `<p class="text-xs text-gray-400 text-center p-6">Kayıtlı başka kullanıcı yok.</p>`;
+        }
+
+        window.toggleFollowUser = async (targetUid) => {
+            const isFollowing = (currentUserProfile.following || []).includes(targetUid);
+
+            if (!isFirebaseConfigured) {
+                const users = JSON.parse(localStorage.getItem('ig_users') || '[]');
+                const me = users.find(u => u.uid === currentUserProfile.uid);
+                const target = users.find(u => u.uid === targetUid);
+                if (!me || !target) return;
+
+                me.following = me.following || [];
+                target.followers = target.followers || [];
+
+                if (isFollowing) {
+                    me.following = me.following.filter(id => id !== targetUid);
+                    target.followers = target.followers.filter(id => id !== me.uid);
+                } else {
+                    me.following.push(targetUid);
+                    target.followers.push(me.uid);
+                }
+
+                localStorage.setItem('ig_users', JSON.stringify(users));
+                localStorage.setItem('ig_current_user', JSON.stringify(me));
+                currentUserProfile = me;
+                allUsers = users;
+                updateProfileStats();
+                scheduleUsersRender();
+                scheduleFeedRender();
+                if (activeChatUser && activeChatUser.uid === targetUid) updateChatHeaderFollowBtn();
+                showToast(isFollowing ? "Takipten çıkıldı" : "Arkadaş eklendi");
+                return;
+            }
+
+            await updateDoc(doc(db, "users", currentUserProfile.uid), {
+                following: isFollowing ? arrayRemove(targetUid) : arrayUnion(targetUid)
+            });
+            await updateDoc(doc(db, "users", targetUid), {
+                followers: isFollowing ? arrayRemove(currentUserProfile.uid) : arrayUnion(currentUserProfile.uid)
+            });
+            showToast(isFollowing ? "Takipten çıkıldı" : "Arkadaş eklendi");
+        };
+
+        // Mesajlaşma (DM)
+        function getChatId(uid1, uid2) {
+            return [uid1, uid2].sort().join('_');
+        }
+
+        window.startChatWith = (targetUid) => {
+            closeFriendsModal();
+            switchView('messages');
+            openChatWith(targetUid);
+        };
+
+        window.openChatWith = (targetUid) => {
+            const target = allUsers.find(u => u.uid === targetUid);
+            if (!target) return;
+
+            activeChatUser = target;
+            scheduleUsersRender();
+
+            document.getElementById('chat-header').classList.remove('hidden');
+            document.getElementById('chat-form').classList.remove('hidden');
+            document.getElementById('chat-partner-avatar').src = target.avatar;
+            document.getElementById('chat-partner-username').textContent = target.username;
+            document.getElementById('chat-partner-fullname').textContent = target.fullName;
+            updateChatHeaderFollowBtn();
+
+            const chatId = getChatId(currentUserProfile.uid, target.uid);
+
+            if (!isFirebaseConfigured) {
+                const allChats = JSON.parse(localStorage.getItem('ig_chats') || '{}');
+                renderChatMessages(allChats[chatId] || []);
+                return;
+            }
+
+            if (unsubscribeChat) unsubscribeChat();
+            const q = query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc"), limit(100));
+            unsubscribeChat = onSnapshot(q, (snap) => {
+                renderChatMessages(snap.docs.map(d => d.data()));
+            });
+        };
+
+        function updateChatHeaderFollowBtn() {
+            if (!activeChatUser) return;
+            const btn = document.getElementById('chat-follow-btn');
+            const isFollowing = (currentUserProfile.following || []).includes(activeChatUser.uid);
+            btn.textContent = isFollowing ? 'Takip Ediliyor' : 'Arkadaş Ekle';
+            btn.className = `text-xs font-semibold px-3 py-1.5 rounded-lg ${isFollowing ? 'bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-gray-300' : 'bg-sky-500 text-white'}`;
+            btn.onclick = () => toggleFollowUser(activeChatUser.uid);
+        }
+
+        function renderChatMessages(messages) {
+            const box = document.getElementById('chat-messages-box');
+            if (!messages.length) {
+                box.innerHTML = `<div class="m-auto text-center text-gray-400 text-xs">Henüz mesaj yok. İlk mesajı sen gönder.</div>`;
+                return;
+            }
+            box.innerHTML = messages.map(m => {
+                const isMe = m.senderId === currentUserProfile.uid;
+                return `
+                <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[75%] px-3.5 py-2 rounded-2xl text-sm ${isMe ? 'bg-sky-500 text-white' : 'bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700'}">
+                        <p class="break-words">${m.text}</p>
+                    </div>
+                </div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        window.sendDirectMessage = async (e) => {
+            e.preventDefault();
+            if (!activeChatUser) return;
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            const chatId = getChatId(currentUserProfile.uid, activeChatUser.uid);
+
+            if (!isFirebaseConfigured) {
+                const allChats = JSON.parse(localStorage.getItem('ig_chats') || '{}');
+                allChats[chatId] = allChats[chatId] || [];
+                allChats[chatId].push({ senderId: currentUserProfile.uid, text });
+                localStorage.setItem('ig_chats', JSON.stringify(allChats));
+                renderChatMessages(allChats[chatId]);
+                return;
+            }
+
+            await addDoc(collection(db, "chats", chatId, "messages"), {
+                senderId: currentUserProfile.uid,
+                receiverId: activeChatUser.uid,
+                text,
+                createdAt: serverTimestamp()
+            });
+        };
+
+        // Görünüm Geçişi
+        window.switchView = (view, filterType = 'all') => {
+            const feedView = document.getElementById('feed-view');
+            const msgView = document.getElementById('messages-view');
+
+            if (view === 'messages') {
+                feedView.classList.add('hidden');
+                msgView.classList.remove('hidden');
+                scheduleUsersRender();
+                return;
+            }
+
+            msgView.classList.add('hidden');
+            feedView.classList.remove('hidden');
+            currentFilter = filterType;
+
+            const badge = document.getElementById('feed-header-badge');
+            const label = document.getElementById('feed-filter-label');
+            if (filterType === 'all') {
+                badge.classList.add('hidden');
+            } else {
+                badge.classList.remove('hidden');
+                label.textContent = filterType === 'following' ? 'Takip Ettiğim Arkadaşlarım' : 'Benim Gönderilerim';
+            }
+            scheduleFeedRender();
+        };
+
+        // Dosya Seçimi & Paylaşma (Bellek Dostu ObjectURL)
+        window.handleFileSelect = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+            selectedFile = file;
+            previewObjectUrl = URL.createObjectURL(file);
+
+            const imgEl = document.getElementById('preview-img');
+            const vidEl = document.getElementById('preview-video');
+            document.getElementById('upload-placeholder').classList.add('hidden');
+
+            if (file.type.startsWith('video/')) {
+                imgEl.classList.add('hidden');
+                vidEl.src = previewObjectUrl;
+                vidEl.classList.remove('hidden');
+            } else {
+                vidEl.classList.add('hidden');
+                imgEl.src = previewObjectUrl;
+                imgEl.classList.remove('hidden');
+            }
+        };
+
+        window.publishPost = async () => {
+            if (!selectedFile) {
+                showToast("Lütfen bir fotoğraf veya video seçin.");
+                return;
+            }
+
+            const publishBtn = document.getElementById('publish-btn');
+            publishBtn.disabled = true;
+            publishBtn.textContent = "Yükleniyor...";
+
+            const isVideo = selectedFile.type.startsWith('video/');
+            const location = document.getElementById('post-location').value.trim();
+            const caption = document.getElementById('post-caption').value.trim();
+
+            if (!isFirebaseConfigured) {
+                const mediaUrl = URL.createObjectURL(selectedFile);
+                allPosts.unshift({
+                    id: 'post_' + Date.now(),
+                    uid: currentUserProfile.uid,
+                    username: currentUserProfile.username,
+                    userAvatar: currentUserProfile.avatar,
+                    mediaUrl,
+                    mediaType: isVideo ? 'video' : 'image',
+                    location,
+                    caption,
+                    likes: [],
+                    comments: []
+                });
+                updateProfileStats();
+                scheduleFeedRender();
+                closeCreateModal();
+                showToast("Paylaşıldı!");
+                return;
+            }
+
+            const progressBox = document.getElementById('upload-progress-box');
+            const progressBar = document.getElementById('upload-bar');
+            const progressPercent = document.getElementById('upload-percent');
+            progressBox.classList.remove('hidden');
+
+            const fileRef = ref(storage, `posts/${currentUserProfile.uid}/${Date.now()}_${selectedFile.name}`);
+            const uploadTask = uploadBytesResumable(fileRef, selectedFile);
+
+            uploadTask.on('state_changed',
+                (snapshot) => {
+                    const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+                    progressBar.style.width = pct + '%';
+                    progressPercent.textContent = pct + '%';
+                },
+                (error) => {
+                    showToast("Yükleme Hatası: " + error.message);
+                    publishBtn.disabled = false;
+                    publishBtn.textContent = "Paylaş";
+                },
+                async () => {
+                    const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                    await addDoc(collection(db, "posts"), {
+                        uid: currentUserProfile.uid,
+                        username: currentUserProfile.username,
+                        userAvatar: currentUserProfile.avatar,
+                        mediaUrl: downloadURL,
+                        mediaType: isVideo ? 'video' : 'image',
+                        location,
+                        caption,
+                        likes: [],
+                        comments: [],
+                        createdAt: serverTimestamp()
+                    });
+                    closeCreateModal();
+                    showToast("Paylaşıldı!");
+                }
+            );
+        };
+
+        function renderFeedNow() {
+            const container = document.getElementById('feed-container');
+            let filtered = allPosts;
+
+            if (currentFilter === 'following') {
+                const followingList = currentUserProfile.following || [];
+                filtered = allPosts.filter(p => followingList.includes(p.uid));
+            } else if (currentFilter === 'mine') {
+                filtered = allPosts.filter(p => p.uid === currentUserProfile.uid);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 bg-white dark:bg-zinc-950 rounded-xl border border-gray-200 dark:border-zinc-800 text-gray-500 text-sm px-4">
+                    Gösterilecek gönderi yok. Sol menüden <b>Oluştur</b> ile fotoğraf veya video paylaşabilirsin.
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(post => {
+                const isLiked = post.likes && post.likes.includes(currentUserProfile.uid);
+                const likeCount = post.likes ? post.likes.length : 0;
+                const comments = post.comments || [];
+                const isMe = post.uid === currentUserProfile.uid;
+                const isFollowing = (currentUserProfile.following || []).includes(post.uid);
+
+                const mediaHtml = post.mediaType === 'video'
+                    ? `<video src="${post.mediaUrl}" controls playsinline preload="metadata" class="w-full max-h-[560px] bg-black"></video>`
+                    : `<img src="${post.mediaUrl}" alt="" loading="lazy" class="w-full max-h-[560px] object-cover">`;
+
+                return `
+                <article class="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+                    <div class="flex items-center justify-between px-4 py-3">
+                        <div class="flex items-center space-x-3">
+                            <img src="${post.userAvatar}" alt="" loading="lazy" class="w-8 h-8 rounded-full object-cover">
+                            <div>
+                                <p class="text-sm font-semibold leading-tight">${post.username}</p>
+                                ${post.location ? `<p class="text-xs text-gray-500">${post.location}</p>` : ''}
+                            </div>
+                        </div>
+                        ${!isMe ? `
+                        <div class="flex items-center space-x-2">
+                            <button onclick="startChatWith('${post.uid}')" class="text-xs text-gray-500 hover:text-sky-500" title="Mesaj Gönder"><i class="fa-regular fa-paper-plane"></i></button>
+                            <button onclick="toggleFollowUser('${post.uid}')" class="text-xs font-semibold ${isFollowing ? 'text-gray-400' : 'text-sky-500 hover:underline'}">
+                                ${isFollowing ? 'Takip Ediliyor' : 'Takip Et'}
+                            </button>
+                        </div>` : ''}
+                    </div>
+
+                    <div class="w-full bg-gray-100 dark:bg-zinc-900">${mediaHtml}</div>
+
+                    <div class="px-4 pt-3 pb-1 flex items-center space-x-4">
+                        <button onclick="toggleLike('${post.id}', ${isLiked})" class="text-2xl ${isLiked ? 'text-red-500' : 'hover:opacity-60'}">
+                            <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                        </button>
+                        <button onclick="document.getElementById('comment-${post.id}').focus()" class="text-2xl hover:opacity-60">
+                            <i class="fa-regular fa-comment"></i>
+                        </button>
+                        ${!isMe ? `<button onclick="startChatWith('${post.uid}')" class="text-2xl hover:opacity-60"><i class="fa-regular fa-paper-plane"></i></button>` : ''}
+                    </div>
+
+                    <div class="px-4 pb-3 space-y-1.5">
+                        <p class="text-sm font-semibold">${likeCount} beğenme</p>
+                        ${post.caption ? `<p class="text-sm"><span class="font-semibold mr-1.5">${post.username}</span>${post.caption}</p>` : ''}
+                        <div class="space-y-1 pt-1">
+                            ${comments.map(c => `<p class="text-sm"><span class="font-semibold mr-1.5">${c.username}</span>${c.text}</p>`).join('')}
+                        </div>
+                    </div>
+
+                    <form onsubmit="submitComment(event, '${post.id}')" class="border-t border-gray-100 dark:border-zinc-800 px-4 py-2.5 flex items-center space-x-2">
+                        <input type="text" id="comment-${post.id}" placeholder="Yorum ekle..." class="flex-1 bg-transparent text-sm focus:outline-none">
+                        <button type="submit" class="text-sky-500 font-semibold text-sm">Paylaş</button>
+                    </form>
+                </article>`;
+            }).join('');
+        }
+
+        window.toggleLike = async (postId, isLiked) => {
+            if (!isFirebaseConfigured) {
+                const post = allPosts.find(p => p.id === postId);
+                if (!post) return;
+                if (isLiked) post.likes = post.likes.filter(id => id !== currentUserProfile.uid);
+                else post.likes.push(currentUserProfile.uid);
+                scheduleFeedRender();
+                return;
+            }
+            await updateDoc(doc(db, "posts", postId), {
+                likes: isLiked ? arrayRemove(currentUserProfile.uid) : arrayUnion(currentUserProfile.uid)
+            });
+        };
+
+        window.submitComment = async (e, postId) => {
+            e.preventDefault();
+            const input = document.getElementById(`comment-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            if (!isFirebaseConfigured) {
+                const post = allPosts.find(p => p.id === postId);
+                if (!post) return;
+                post.comments.push({ username: currentUserProfile.username, text });
+                scheduleFeedRender();
+                return;
+            }
+            await updateDoc(doc(db, "posts", postId), {
+                comments: arrayUnion({ username: currentUserProfile.username, text })
+            });
+        };
+
+        window.openFriendsModal = () => {
+            renderUsersNow();
+            const m = document.getElementById('friends-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.closeFriendsModal = () => {
+            const m = document.getElementById('friends-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+
+        window.openCreateModal = () => {
+            selectedFile = null;
+            document.getElementById('media-file-input').value = '';
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            document.getElementById('preview-img').classList.add('hidden');
+            document.getElementById('preview-video').classList.add('hidden');
+            document.getElementById('upload-progress-box').classList.add('hidden');
+            document.getElementById('post-location').value = '';
+            document.getElementById('post-caption').value = '';
+            const btn = document.getElementById('publish-btn');
+            btn.disabled = false;
+            btn.textContent = "Paylaş";
+
+            const modal = document.getElementById('create-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeCreateModal = () => {
+            const modal = document.getElementById('create-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.toggleTheme = () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('desktop-theme-icon').className = isDark ? 'fa-solid fa-sun text-xl xl:mr-4 text-yellow-400' : 'fa-regular fa-moon text-xl xl:mr-4';
+            document.getElementById('desktop-theme-text').textContent = isDark ? 'Aydınlık Mod' : 'Karanlık Mod';
+            document.getElementById('mobile-theme-icon').className = isDark ? 'fa-solid fa-sun text-yellow-400' : 'fa-regular fa-moon';
+        };
+
+        let toastTimer = null;
+        window.showToast = (msg) => {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2200);
+        };
+    </script>
+</body>
+</html>
